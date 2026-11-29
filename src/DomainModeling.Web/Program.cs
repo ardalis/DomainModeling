@@ -6,8 +6,11 @@ using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddServiceDefaults();
+
+// writeToProviders keeps the OpenTelemetry logger from ServiceDefaults so logs reach the Aspire dashboard
 builder.Host.UseSerilog((ctx, lc) => lc
-    .WriteTo.Console());
+    .WriteTo.Console(), writeToProviders: true);
 
 // Add services to the container.
 
@@ -40,6 +43,7 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapDefaultEndpoints();
 
 // Configure Sample Data
 
