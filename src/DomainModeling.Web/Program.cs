@@ -1,9 +1,7 @@
 ﻿using System.Reflection;
 using DomainModeling.Web;
 using DomainModeling.Web.Endpoints.Encapsulated;
-using MediatR;
-using Microsoft.Extensions.PlatformAbstractions;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,7 +17,7 @@ builder.Services.AddControllers(options =>
 });
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddMediatR(typeof(DomainModeling.Web.BaseEntity).Assembly);
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<DomainModeling.Web.BaseEntity>());
 builder.Services.AddScoped<DataService>();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -57,7 +55,7 @@ public partial class Program
   {
     get
     {
-      var basePath = PlatformServices.Default.Application.ApplicationBasePath;
+      var basePath = AppContext.BaseDirectory;
       var fileName = typeof(Program).GetTypeInfo().Assembly.GetName().Name + ".xml";
       return Path.Combine(basePath, fileName);
     }
