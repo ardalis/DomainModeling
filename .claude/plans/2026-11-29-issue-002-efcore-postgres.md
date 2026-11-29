@@ -81,7 +81,7 @@ New test project `tests/DomainModeling.AppHost.Tests` (Aspire.Hosting.Testing):
 - [x] Manual check: `dotnet run --project src/DomainModeling.AppHost`; the migrations resource completes, the web app starts, and the endpoints respond.
 
 ### Phase 7: Pull request
-- [ ] Push the branch and open a PR with `Fixes #2`.
+- [x] Push the branch and open a PR with `Fixes #2`: https://github.com/ardalis/DomainModeling/pull/3
 
 ## Review findings
 
