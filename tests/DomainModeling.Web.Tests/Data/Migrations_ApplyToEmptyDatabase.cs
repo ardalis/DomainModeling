@@ -10,6 +10,7 @@ public class Migrations_ApplyToEmptyDatabase(PostgresFixture postgres)
   [InlineData("anemic")]
   [InlineData("anemicv2")]
   [InlineData("encapsulated")]
+  [InlineData("encapsulatedv2")]
   public async Task CreatesTablesAndHistoryInOwnSchema_ForEachSample(string schema)
   {
     // Arrange

@@ -4,10 +4,6 @@ using Shouldly;
 
 namespace DomainModeling.Web.Tests.Endpoints.Encapsulated;
 
-// Changes the process-wide Console.Out, so keep it away from tests that run in parallel.
-[CollectionDefinition(nameof(ConsoleCapture), DisableParallelization = true)]
-public class ConsoleCapture;
-
 [Collection(nameof(ConsoleCapture))]
 public class UpdateToDoItemEndpoint_RealMediator(PostgresFixture postgres)
 {

@@ -1,6 +1,7 @@
 ﻿using DomainModeling.Web.Endpoints.Anemic;
 using DomainModeling.Web.Endpoints.AnemicV2;
 using DomainModeling.Web.Endpoints.Encapsulated;
+using DomainModeling.Web.Endpoints.EncapsulatedV2;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
@@ -35,4 +36,10 @@ internal sealed class EncapsulatedDbContextFactory : IDesignTimeDbContextFactory
 {
   public EncapsulatedDbContext CreateDbContext(string[] args) =>
     new(DesignTime.Options<EncapsulatedDbContext>(EncapsulatedDbContext.Schema));
+}
+
+internal sealed class EncapsulatedV2DbContextFactory : IDesignTimeDbContextFactory<EncapsulatedV2DbContext>
+{
+  public EncapsulatedV2DbContext CreateDbContext(string[] args) =>
+    new(DesignTime.Options<EncapsulatedV2DbContext>(EncapsulatedV2DbContext.Schema));
 }

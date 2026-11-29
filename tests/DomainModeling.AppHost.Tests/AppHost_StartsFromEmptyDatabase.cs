@@ -11,7 +11,7 @@ public class AppHost_StartsFromEmptyDatabase
   private static readonly TimeSpan StartupTimeout = TimeSpan.FromMinutes(5);
 
   [Fact]
-  public async Task ServesSeededProject_AfterMigrationsComplete()
+  public async Task ServesSeededProjectForEverySample_AfterMigrationsComplete()
   {
     // Arrange: no data volume, so the database starts empty and the migration step must create everything
     var ct = TestContext.Current.CancellationToken;
@@ -30,12 +30,18 @@ public class AppHost_StartsFromEmptyDatabase
 
     // Act
     using var client = app.CreateHttpClient("web", "https");
-    var project = await client.GetFromJsonAsync<ProjectResponse>("/Encapsulated/projects/1", ct);
+    string[] samples = ["Anemic", "AnemicV2", "Encapsulated", "EncapsulatedV2"];
+    var projects = new List<ProjectResponse?>();
+    foreach (var sample in samples)
+    {
+      projects.Add(await client.GetFromJsonAsync<ProjectResponse>($"/{sample}/projects/1", ct));
+    }
 
-    // Assert
-    project.ShouldNotBeNull();
-    project.Name.ShouldBe("First Project!");
-    project.ToDoItems.Select(i => i.Name).ShouldBe(["Write Sample Code", "Write Blog Post", "Send Newsletter"]);
+    // Assert: the migration step created and seeded every sample's schema
+    projects.ShouldAllBe(project =>
+      project != null &&
+      project.Name == "First Project!" &&
+      project.ToDoItems.Select(i => i.Name).SequenceEqual(new[] { "Write Sample Code", "Write Blog Post", "Send Newsletter" }));
   }
 
   private sealed record ProjectResponse(int Id, string Name, List<ToDoItemResponse> ToDoItems);

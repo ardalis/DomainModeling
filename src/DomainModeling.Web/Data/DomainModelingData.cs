@@ -1,6 +1,7 @@
 ﻿using DomainModeling.Web.Endpoints.Anemic;
 using DomainModeling.Web.Endpoints.AnemicV2;
 using DomainModeling.Web.Endpoints.Encapsulated;
+using DomainModeling.Web.Endpoints.EncapsulatedV2;
 using Microsoft.EntityFrameworkCore;
 
 namespace DomainModeling.Web.Data;
@@ -28,6 +29,10 @@ public static class DomainModelingData
     services.AddDbContext<EncapsulatedDbContext>(options =>
       Configure(options, connectionString, EncapsulatedDbContext.Schema)
         .UseAsyncSeeding((db, _, ct) => EncapsulatedDbContext.SeedAsync((EncapsulatedDbContext)db, ct)));
+
+    services.AddDbContext<EncapsulatedV2DbContext>(options =>
+      Configure(options, connectionString, EncapsulatedV2DbContext.Schema)
+        .UseAsyncSeeding((db, _, ct) => EncapsulatedV2DbContext.SeedAsync((EncapsulatedV2DbContext)db, ct)));
 
     return services;
   }
