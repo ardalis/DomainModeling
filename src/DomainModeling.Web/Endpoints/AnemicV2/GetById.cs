@@ -1,25 +1,28 @@
 ﻿using Ardalis.ApiEndpoints;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace DomainModeling.Web.Endpoints.AnemicV2;
 
-public class GetById : EndpointBaseAsync
-		.WithRequest<int>
-		.WithActionResult<Project>
+public class GetById(AnemicV2DbContext dbContext) : EndpointBaseAsync
+    .WithRequest<int>
+    .WithActionResult<Project>
 {
-	/// <summary>
-	/// Gets a Project with its ToDoItems
-	/// </summary>
-	/// <param name="id"></param>
-	/// <param name="cancellationToken"></param>
-	/// <returns></returns>
-	[HttpGet("[namespace]/projects/{id}")]
-	[SwaggerOperation(Tags = new[] { "Anemic" })]
-	public override async Task<ActionResult<Project>> HandleAsync(int id, CancellationToken cancellationToken = default)
-	{
-		var project = (await Data.Projects).FirstOrDefault(p => p.Id == id);
-		if (project == null) return NotFound();
-		return Ok(project);
-	}
+  /// <summary>
+  /// Gets a Project with its ToDoItems
+  /// </summary>
+  /// <param name="id"></param>
+  /// <param name="cancellationToken"></param>
+  /// <returns></returns>
+  [HttpGet("[namespace]/projects/{id}")]
+  [SwaggerOperation(Tags = new[] { "Anemic" })]
+  public override async Task<ActionResult<Project>> HandleAsync(int id, CancellationToken cancellationToken = default)
+  {
+    var project = await dbContext.Projects
+        .Include(p => p.ToDoItems.OrderBy(i => i.Id))
+        .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+    if (project == null) return NotFound();
+    return Ok(project);
+  }
 }

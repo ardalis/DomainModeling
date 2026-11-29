@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using DomainModeling.Web;
+using DomainModeling.Web.Data;
 using DomainModeling.Web.Endpoints.Encapsulated;
 using Microsoft.OpenApi;
 using Serilog;
@@ -21,7 +22,11 @@ builder.Services.AddControllers(options =>
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
-builder.Services.AddScoped<DataService>();
+// Sample data lives in Postgres; schemas are created and seeded by the DomainModeling.MigrationService AppHost step.
+builder.Services.AddDomainModelingData(DomainModelingData.GetRequiredConnectionString(builder.Configuration));
+builder.Services.AddScoped<IDomainEventDispatcher, MediatorDomainEventDispatcher>();
+builder.Services.AddHealthChecks()
+  .AddDbContextCheck<EncapsulatedDbContext>("postgres", tags: ["ready"]);
 builder.Services.AddSwaggerGen(c =>
 {
   c.SwaggerDoc("v1", new OpenApiInfo { Title = "Domain Modeling", Version = "v1" });
@@ -44,12 +49,6 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapDefaultEndpoints();
-
-// Configure Sample Data
-
-DomainModeling.Web.Endpoints.Anemic.Data.Seed(app.Logger);
-DomainModeling.Web.Endpoints.AnemicV2.Data.Seed(app.Logger);
-DataService.Seed(app.Logger);
 
 app.Run();
 

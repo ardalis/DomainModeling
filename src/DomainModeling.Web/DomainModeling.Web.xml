@@ -4,6 +4,50 @@
         <name>DomainModeling.Web</name>
     </assembly>
     <members>
+        <member name="T:DomainModeling.Web.Data.DomainModelingData">
+            <summary>
+            Shared EF Core configuration for the sample DbContexts. Each sample lives in its own
+            Postgres schema and keeps its own migrations history table in that schema.
+            The web app, the migration service, and the design-time factories all use this
+            so the contexts are configured identically everywhere.
+            </summary>
+        </member>
+        <member name="T:DomainModeling.Web.Data.Migrations.AnemicV2._20261129222258_InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:DomainModeling.Web.Data.Migrations.AnemicV2._20261129222258_InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:DomainModeling.Web.Data.Migrations.AnemicV2._20261129222258_InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:DomainModeling.Web.Data.Migrations.AnemicV2._20261129222258_InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:DomainModeling.Web.Data.Migrations.Anemic._20261129222254_InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:DomainModeling.Web.Data.Migrations.Anemic._20261129222254_InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:DomainModeling.Web.Data.Migrations.Anemic._20261129222254_InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:DomainModeling.Web.Data.Migrations.Anemic._20261129222254_InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:DomainModeling.Web.Data.Migrations.Encapsulated._20261129222302_InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:DomainModeling.Web.Data.Migrations.Encapsulated._20261129222302_InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:DomainModeling.Web.Data.Migrations.Encapsulated._20261129222302_InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:DomainModeling.Web.Data.Migrations.Encapsulated._20261129222302_InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
         <member name="M:DomainModeling.Web.Endpoints.AnemicV2.Complete.HandleAsync(System.Int32,System.Threading.CancellationToken)">
             <summary>
             Completes a project and all of its todo items
@@ -75,6 +119,20 @@
             <param name="cancellationToken"></param>
             <returns></returns>
         </member>
+        <member name="T:DomainModeling.Web.Endpoints.Encapsulated.EncapsulatedDbContext">
+            <summary>
+            Persists the encapsulated model and dispatches its domain events once changes are saved.
+            The dispatcher is optional, so tools such as the migration service can use the context
+            without a mediator.
+            </summary>
+        </member>
+        <member name="M:DomainModeling.Web.Endpoints.Encapsulated.EncapsulatedDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions{DomainModeling.Web.Endpoints.Encapsulated.EncapsulatedDbContext},DomainModeling.Web.Endpoints.Encapsulated.IDomainEventDispatcher)">
+            <summary>
+            Persists the encapsulated model and dispatches its domain events once changes are saved.
+            The dispatcher is optional, so tools such as the migration service can use the context
+            without a mediator.
+            </summary>
+        </member>
         <member name="M:DomainModeling.Web.Endpoints.Encapsulated.GetById.HandleAsync(System.Int32,System.Threading.CancellationToken)">
             <summary>
             Gets a Project with its ToDoItems
@@ -82,6 +140,11 @@
             <param name="id"></param>
             <param name="cancellationToken"></param>
             <returns></returns>
+        </member>
+        <member name="T:DomainModeling.Web.Endpoints.Encapsulated.IDomainEventDispatcher">
+            <summary>
+            Publishes domain events after their changes have been saved.
+            </summary>
         </member>
         <member name="T:DomainModeling.Web.Endpoints.Encapsulated.NotificationService">
             <summary>
