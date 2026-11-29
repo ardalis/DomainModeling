@@ -15,7 +15,7 @@ partial class AnemicDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129222254_InitialCreate";
+    public override string LastMigrationId => "20261129224315_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
