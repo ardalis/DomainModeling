@@ -1,4 +1,4 @@
-﻿using MediatR;
+﻿using Mediator;
 
 namespace DomainModeling.Web.Endpoints.Encapsulated;
 

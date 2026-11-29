@@ -17,7 +17,7 @@ builder.Services.AddControllers(options =>
 });
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<DomainModeling.Web.BaseEntity>());
+builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
 builder.Services.AddScoped<DataService>();
 builder.Services.AddSwaggerGen(c =>
 {

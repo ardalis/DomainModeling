@@ -1,5 +1,5 @@
 ﻿using Ardalis.GuardClauses;
-using MediatR;
+using Mediator;
 
 namespace DomainModeling.Web.Endpoints.Encapsulated;
 
@@ -33,11 +33,11 @@ public class ToDoItem : EntityBase
     public CompletedItemHandler() // TODO: Inject INotificationService here
     {
     }
-    public Task Handle(ToDoItemCompletedEvent domainEvent, CancellationToken cancellationToken)
+    public ValueTask Handle(ToDoItemCompletedEvent domainEvent, CancellationToken cancellationToken)
     {
       NotificationService.NotifyToDoItemCompleted(domainEvent.ToDoItem);
 
-      return Task.CompletedTask;
+      return ValueTask.CompletedTask;
     }
   }
 }
