@@ -1,22 +1,14 @@
 ﻿using Ardalis.ApiEndpoints;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace DomainModeling.Web.Endpoints.Encapsulated;
 
-public class GetById : EndpointBaseAsync
+public class GetById(EncapsulatedDbContext dbContext) : EndpointBaseAsync
     .WithRequest<int>
     .WithActionResult<Project>
 {
-
-  private readonly DataService _dataService;
-
-  public GetById(DataService dataService)
-  {
-    _dataService = dataService;
-  }
-
-
   /// <summary>
   /// Gets a Project with its ToDoItems
   /// </summary>
@@ -27,7 +19,9 @@ public class GetById : EndpointBaseAsync
   [SwaggerOperation(Tags = new[] { "Anemic" })]
   public override async Task<ActionResult<Project>> HandleAsync(int id, CancellationToken cancellationToken = default)
   {
-    var project = (await DataService.Projects).FirstOrDefault(p => p.Id == id);
+    var project = await dbContext.Projects
+        .Include(p => p.ToDoItems.OrderBy(i => i.Id))
+        .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     if (project == null) return NotFound();
     return Ok(project);
   }

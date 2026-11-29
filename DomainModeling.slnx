@@ -2,5 +2,14 @@
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
   </Folder>
-  <Project Path="src/DomainModeling.Web/DomainModeling.Web.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/DomainModeling.AppHost/DomainModeling.AppHost.csproj" />
+    <Project Path="src/DomainModeling.MigrationService/DomainModeling.MigrationService.csproj" />
+    <Project Path="src/DomainModeling.ServiceDefaults/DomainModeling.ServiceDefaults.csproj" />
+    <Project Path="src/DomainModeling.Web/DomainModeling.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DomainModeling.AppHost.Tests/DomainModeling.AppHost.Tests.csproj" />
+    <Project Path="tests/DomainModeling.Web.Tests/DomainModeling.Web.Tests.csproj" />
+  </Folder>
 </Solution>

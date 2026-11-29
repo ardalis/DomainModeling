@@ -1,20 +1,14 @@
 ﻿using Ardalis.ApiEndpoints;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace DomainModeling.Web.Endpoints.Encapsulated;
 
-public class Complete : EndpointBaseAsync
-        .WithRequest<int>
-        .WithActionResult<Project>
+public class Complete(EncapsulatedDbContext dbContext) : EndpointBaseAsync
+    .WithRequest<int>
+    .WithActionResult<Project>
 {
-  private readonly DataService _dataService;
-
-  public Complete(DataService dataService)
-  {
-    _dataService = dataService;
-  }
-
   /// <summary>
   /// Completes a project and all of its todo items
   /// </summary>
@@ -24,13 +18,17 @@ public class Complete : EndpointBaseAsync
   [HttpPatch("[namespace]/projects/{projectId}")]
   [SwaggerOperation(Description = "Complete a Project", Summary = "Complete a Project", Tags = new[] { "Anemic" })]
   public override async Task<ActionResult<Project>> HandleAsync(int projectId,
-  CancellationToken cancellationToken = default)
+    CancellationToken cancellationToken = default)
   {
-    var project = (await DataService.Projects)
-        .FirstOrDefault(p => p.Id == projectId);
+    var project = await dbContext.Projects
+        .AsTracking()
+        .Include(p => p.ToDoItems.OrderBy(i => i.Id))
+        .FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken);
     if (project == null) return NotFound();
-    project.ToDoItems.ForEach(item => item.MarkComplete()); // Notifications should be sent here but aren't
+    project.ToDoItems.ForEach(item => item.MarkComplete());
 
+    // Each newly completed item raised a domain event, which is dispatched once the changes are saved.
+    await dbContext.SaveChangesAsync(cancellationToken);
     return project;
   }
 }

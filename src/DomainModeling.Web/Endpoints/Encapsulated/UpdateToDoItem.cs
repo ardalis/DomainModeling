@@ -1,21 +1,13 @@
 ﻿using Ardalis.ApiEndpoints;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DomainModeling.Web.Endpoints.Encapsulated;
 
-public class UpdateToDoItem : EndpointBaseAsync
-        .WithRequest<UpdateToDoItemRequest>
-        .WithActionResult<Project>
+public class UpdateToDoItem(EncapsulatedDbContext dbContext) : EndpointBaseAsync
+    .WithRequest<UpdateToDoItemRequest>
+    .WithActionResult<Project>
 {
-
-  private readonly DataService _dataService;
-
-  public UpdateToDoItem(DataService dataService)
-  {
-    _dataService = dataService;
-  }
-
-
   /// <summary>
   /// Updates a ToDoItem
   /// </summary>
@@ -26,8 +18,10 @@ public class UpdateToDoItem : EndpointBaseAsync
   public override async Task<ActionResult<Project>> HandleAsync(UpdateToDoItemRequest request,
     CancellationToken cancellationToken = default)
   {
-    var project = (await DataService.Projects)
-        .FirstOrDefault(p => p.Id == request.ProjectId);
+    var project = await dbContext.Projects
+        .AsTracking()
+        .Include(p => p.ToDoItems.OrderBy(i => i.Id))
+        .FirstOrDefaultAsync(p => p.Id == request.ProjectId, cancellationToken);
     if (project == null) return NotFound();
     var item = project.ToDoItems
         .FirstOrDefault(i => i.Id == request.ToDoItemId);
@@ -38,7 +32,7 @@ public class UpdateToDoItem : EndpointBaseAsync
     }
     item.Name = request.UpdatedName;
 
-    await _dataService.SaveChanges();
+    await dbContext.SaveChangesAsync(cancellationToken);
     return project;
   }
 }
