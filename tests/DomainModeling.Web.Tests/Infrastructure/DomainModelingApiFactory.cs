@@ -10,16 +10,18 @@ using NSubstitute;
 namespace DomainModeling.Web.Tests.Infrastructure;
 
 /// <summary>
-/// Hosts the real web app against a dedicated, migrated test database. Domain events go to
-/// <see cref="Dispatcher"/>, a substitute that tests can inspect.
+/// Hosts the real web app against a dedicated, migrated test database. By default domain events
+/// go to <see cref="Dispatcher"/>, a substitute that tests can inspect; pass
+/// <c>useRealDispatcher: true</c> to keep the app's Mediator-based dispatcher and handlers.
 /// </summary>
-public sealed class DomainModelingApiFactory(string connectionString) : WebApplicationFactory<Program>
+public sealed class DomainModelingApiFactory(string connectionString, bool useRealDispatcher = false)
+  : WebApplicationFactory<Program>
 {
   public IDomainEventDispatcher Dispatcher { get; } = Substitute.For<IDomainEventDispatcher>();
 
-  public static async Task<DomainModelingApiFactory> CreateMigratedAsync(PostgresFixture postgres)
+  public static async Task<DomainModelingApiFactory> CreateMigratedAsync(PostgresFixture postgres, bool useRealDispatcher = false)
   {
-    var factory = new DomainModelingApiFactory(await postgres.CreateDatabaseAsync());
+    var factory = new DomainModelingApiFactory(await postgres.CreateDatabaseAsync(), useRealDispatcher);
     await TestDatabase.MigrateAllAsync(factory.Services, TestContext.Current.CancellationToken);
     return factory;
   }
@@ -29,7 +31,10 @@ public sealed class DomainModelingApiFactory(string connectionString) : WebAppli
     builder.UseEnvironment("Development");
     // UseSetting is visible to Program.cs before builder.Build(), unlike ConfigureAppConfiguration.
     builder.UseSetting($"ConnectionStrings:{DomainModelingData.ConnectionStringName}", connectionString);
-    builder.ConfigureTestServices(services =>
-      services.Replace(ServiceDescriptor.Singleton(Dispatcher)));
+    if (!useRealDispatcher)
+    {
+      builder.ConfigureTestServices(services =>
+        services.Replace(ServiceDescriptor.Singleton(Dispatcher)));
+    }
   }
 }

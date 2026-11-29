@@ -25,7 +25,8 @@ public class CompleteEndpoint_ProjectExists(PostgresFixture postgres)
 
     // Assert: a fresh request reads the change back from the database
     var project = await client.GetFromJsonAsync<ProjectResponse>($"/{sample}/projects/1", ct);
-    project!.ToDoItems.ShouldAllBe(item => item.IsDone);
+    project!.ToDoItems.Count.ShouldBe(3);
+    project.ToDoItems.ShouldAllBe(item => item.IsDone);
   }
 
   [Fact]

@@ -23,6 +23,11 @@ public sealed class MigrationWorker(
 
       logger.LogInformation("All sample schemas are migrated and seeded.");
     }
+    catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+    {
+      // The host is shutting down (for example, the AppHost was stopped); not a migration failure.
+      logger.LogWarning("Migrations were cancelled before they finished.");
+    }
     catch (Exception ex)
     {
       logger.LogError(ex, "Applying migrations failed.");
@@ -38,15 +43,10 @@ public sealed class MigrationWorker(
 
   private async Task MigrateAsync(DbContext dbContext, CancellationToken cancellationToken)
   {
-    var contextName = dbContext.GetType().Name;
-    var strategy = dbContext.Database.CreateExecutionStrategy();
+    var pending = (await dbContext.Database.GetPendingMigrationsAsync(cancellationToken)).ToList();
+    logger.LogInformation("{Context}: applying {Count} pending migration(s).", dbContext.GetType().Name, pending.Count);
 
     // MigrateAsync also runs the context's UseAsyncSeeding callback.
-    await strategy.ExecuteAsync(async ct =>
-    {
-      var pending = (await dbContext.Database.GetPendingMigrationsAsync(ct)).ToList();
-      logger.LogInformation("{Context}: applying {Count} pending migration(s).", contextName, pending.Count);
-      await dbContext.Database.MigrateAsync(ct);
-    }, cancellationToken);
+    await dbContext.Database.MigrateAsync(cancellationToken);
   }
 }

@@ -21,6 +21,7 @@ var migrations = builder.AddDotnetProject("migrations", "../DomainModeling.Migra
 builder.AddDotnetProject("web", "../DomainModeling.Web/DomainModeling.Web.csproj")
     .WithReference(database)
     .WaitForCompletion(migrations)
+    .WithHttpHealthCheck("/health")
     .WithUrlForEndpoint("https", url => url.Url = "/swagger");
 
 builder.Build().Run();

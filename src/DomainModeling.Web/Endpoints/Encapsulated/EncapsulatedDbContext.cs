@@ -31,12 +31,27 @@ public class EncapsulatedDbContext(
     var result = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
 
     // Publish only once the changes are persisted, so handlers never see unsaved state.
+    // This is best-effort, in-process dispatch (no outbox): if a handler fails, the data is
+    // already saved. Every event is still dispatched, and any failures are rethrown afterwards.
     entitiesWithEvents.ForEach(entity => entity.ClearDomainEvents());
     if (dispatcher is not null)
     {
+      List<Exception> failures = [];
       foreach (var domainEvent in domainEvents)
       {
-        await dispatcher.DispatchAsync(domainEvent, cancellationToken);
+        try
+        {
+          await dispatcher.DispatchAsync(domainEvent, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+          failures.Add(ex);
+        }
+      }
+
+      if (failures.Count > 0)
+      {
+        throw new AggregateException("One or more domain event handlers failed after changes were saved.", failures);
       }
     }
 
