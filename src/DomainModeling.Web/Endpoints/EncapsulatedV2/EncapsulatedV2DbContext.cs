@@ -15,9 +15,34 @@ public class EncapsulatedV2DbContext(
 
   public DbSet<Project> Projects => Set<Project>();
 
+  // Rule 8 (Strongly-typed IDs) + Rule 9 (Value objects over primitives): the database still stores
+  // plain ints and strings. Vogen generates the EF Core converters, so the domain never sees the primitives.
+  protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+  {
+    configurationBuilder.Properties<ProjectId>().HaveConversion<ProjectId.EfCoreValueConverter>();
+    configurationBuilder.Properties<ToDoItemId>().HaveConversion<ToDoItemId.EfCoreValueConverter>();
+    configurationBuilder.Properties<ProjectName>().HaveConversion<ProjectName.EfCoreValueConverter>();
+    configurationBuilder.Properties<ToDoItemName>().HaveConversion<ToDoItemName.EfCoreValueConverter>();
+  }
+
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {
     modelBuilder.HasDefaultSchema(Schema);
+
+    modelBuilder.Entity<Project>(project =>
+    {
+      // Rule 8 (Strongly-typed IDs): "Unassigned" marks a new project, so the database generates its id.
+      project.Property(p => p.Id).ValueGeneratedOnAdd().HasSentinel(ProjectId.Unassigned);
+      // Rule 5 (Encapsulated collections): EF Core reads and writes the private _toDoItems field,
+      // because the public ToDoItems property is read-only.
+      project.Navigation(p => p.ToDoItems).UsePropertyAccessMode(PropertyAccessMode.Field);
+    });
+
+    modelBuilder.Entity<ToDoItem>(item =>
+    {
+      // Rule 8 (Strongly-typed IDs): see Project above.
+      item.Property(i => i.Id).ValueGeneratedOnAdd().HasSentinel(ToDoItemId.Unassigned);
+    });
   }
 
   public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
@@ -73,10 +98,12 @@ public class EncapsulatedV2DbContext(
   {
     if (await db.Projects.AnyAsync(cancellationToken)) return;
 
-    var project = new Project { Name = "First Project!" };
-    project.ToDoItems.Add(new ToDoItem("Write Sample Code"));
-    project.ToDoItems.Add(new ToDoItem("Write Blog Post"));
-    project.ToDoItems.Add(new ToDoItem("Send Newsletter"));
+    // Rule 4 (Factory methods) + Rule 6 (The aggregate root guards its children): even seed data
+    // goes through the same front door as application code.
+    var project = Project.Create(ProjectName.From("First Project!"));
+    project.AddItem(ToDoItemName.From("Write Sample Code"));
+    project.AddItem(ToDoItemName.From("Write Blog Post"));
+    project.AddItem(ToDoItemName.From("Send Newsletter"));
 
     db.Projects.Add(project);
     await db.SaveChangesAsync(cancellationToken);

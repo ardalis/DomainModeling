@@ -9,7 +9,7 @@ public class ToDoItem_MarkComplete
   public void RegistersCompletedEvent_WhenItemIsNotDone()
   {
     // Arrange
-    var item = new ToDoItem("Write tests");
+    var item = ProjectFixtures.Make().AddItem(ToDoItemName.From("Write tests"));
 
     // Act
     item.MarkComplete();
@@ -24,7 +24,7 @@ public class ToDoItem_MarkComplete
   public void RegistersNoAdditionalEvent_WhenItemIsAlreadyDone()
   {
     // Arrange
-    var item = new ToDoItem("Write tests");
+    var item = ProjectFixtures.Make().AddItem(ToDoItemName.From("Write tests"));
     item.MarkComplete();
     item.ClearDomainEvents();
 
@@ -34,4 +34,9 @@ public class ToDoItem_MarkComplete
     // Assert
     item.Events.ShouldBeEmpty();
   }
+}
+
+file static class ProjectFixtures
+{
+  public static Project Make() => Project.Create(ProjectName.From("Test Project"));
 }

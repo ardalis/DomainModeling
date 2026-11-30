@@ -4,6 +4,7 @@ using DomainModeling.Web.Data;
 using DomainModeling.Web.Endpoints.Encapsulated;
 using Microsoft.OpenApi;
 using Serilog;
+using V2 = DomainModeling.Web.Endpoints.EncapsulatedV2;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,6 +37,12 @@ builder.Services.AddSwaggerGen(c =>
   c.IncludeXmlComments(Program.XmlCommentsFilePath);
   c.CustomSchemaIds(x => x.FullName);
   c.UseApiEndpoints();
+  // EncapsulatedV2's Vogen value objects serialize as plain ints and strings; show them that way in Swagger.
+  // (Vogen can generate this mapping, but its generated class name clashes with Ardalis.ApiEndpoints.Swashbuckle.)
+  c.MapType<V2.ProjectId>(() => new OpenApiSchema { Type = JsonSchemaType.Integer, Format = "int32" });
+  c.MapType<V2.ToDoItemId>(() => new OpenApiSchema { Type = JsonSchemaType.Integer, Format = "int32" });
+  c.MapType<V2.ProjectName>(() => new OpenApiSchema { Type = JsonSchemaType.String, MaxLength = V2.ProjectName.MaxLength });
+  c.MapType<V2.ToDoItemName>(() => new OpenApiSchema { Type = JsonSchemaType.String, MaxLength = V2.ToDoItemName.MaxLength });
 });
 var app = builder.Build();
 

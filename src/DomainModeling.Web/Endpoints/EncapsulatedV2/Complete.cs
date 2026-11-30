@@ -20,12 +20,17 @@ public class Complete(EncapsulatedV2DbContext dbContext) : EndpointBaseAsync
   public override async Task<ActionResult<Project>> HandleAsync(int projectId,
     CancellationToken cancellationToken = default)
   {
+    // Rule 8 (Strongly-typed IDs): convert the raw route value at the edge. A non-positive id can't be a project.
+    if (!ProjectId.TryFrom(projectId, out var id)) return NotFound();
+
     var project = await dbContext.Projects
         .AsTracking()
         .Include(p => p.ToDoItems.OrderBy(i => i.Id))
-        .FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken);
+        .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     if (project == null) return NotFound();
-    project.ToDoItems.ForEach(item => item.MarkComplete());
+    // Rule 2 (Intention-revealing behavior methods): ask the project to do the work,
+    // instead of reaching into its items (which Rule 5 no longer allows anyway).
+    project.CompleteAllItems();
 
     // Each newly completed item raised a domain event, which is dispatched once the changes are saved.
     await dbContext.SaveChangesAsync(cancellationToken);
