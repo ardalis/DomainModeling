@@ -10,6 +10,7 @@ public class GetByIdEndpoint_ProjectExists(PostgresFixture postgres)
   [InlineData("Anemic")]
   [InlineData("AnemicV2")]
   [InlineData("Encapsulated")]
+  [InlineData("EncapsulatedV2")]
   public async Task ReturnsSeededProjectWithItemsInOrder_ForEachSample(string sample)
   {
     // Arrange

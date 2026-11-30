@@ -12,7 +12,7 @@ dotnet run --project src/DomainModeling.AppHost
 
 This starts the Aspire dashboard, a PostgreSQL container (with pgAdmin), a `migrations` step, and the web API. Open the `web` resource from the dashboard to reach Swagger.
 
-Each sample (`Anemic`, `AnemicV2`, `Encapsulated`) is persisted with EF Core in its own Postgres schema. The `migrations` resource (`src/DomainModeling.MigrationService`) applies the EF Core migrations and seed data, then exits; the web API starts only after it completes successfully.
+Each sample (`Anemic`, `AnemicV2`, `Encapsulated`, `EncapsulatedV2`) is persisted with EF Core in its own Postgres schema. The `migrations` resource (`src/DomainModeling.MigrationService`) applies the EF Core migrations and seed data, then exits; the web API starts only after it completes successfully.
 
 Data is kept in a Docker volume between runs. To start over with fresh sample data, stop the AppHost and delete the Postgres data volume (`docker volume ls`, then `docker volume rm <name>`), or run with `--DomainModeling:UseDataVolume=false` to use a throwaway database:
 

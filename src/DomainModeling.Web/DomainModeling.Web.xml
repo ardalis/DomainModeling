@@ -36,6 +36,18 @@
         <member name="M:DomainModeling.Web.Data.Migrations.Anemic._20261129224315_InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
             <inheritdoc />
         </member>
+        <member name="T:DomainModeling.Web.Data.Migrations.EncapsulatedV2._20261129230518_InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:DomainModeling.Web.Data.Migrations.EncapsulatedV2._20261129230518_InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:DomainModeling.Web.Data.Migrations.EncapsulatedV2._20261129230518_InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:DomainModeling.Web.Data.Migrations.EncapsulatedV2._20261129230518_InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
         <member name="T:DomainModeling.Web.Data.Migrations.Encapsulated._20261129224331_InitialCreate">
             <inheritdoc />
         </member>
@@ -104,6 +116,64 @@
             </summary>
         </member>
         <member name="M:DomainModeling.Web.Endpoints.Anemic.UpdateToDoItem.HandleAsync(DomainModeling.Web.Endpoints.Anemic.UpdateToDoItemRequest,System.Threading.CancellationToken)">
+            <summary>
+            Updates a ToDoItem
+            </summary>
+            <param name="request"></param>
+            <param name="cancellationToken"></param>
+            <returns></returns>
+        </member>
+        <member name="M:DomainModeling.Web.Endpoints.EncapsulatedV2.Complete.HandleAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Completes a project and all of its todo items
+            </summary>
+            <param name="projectId"></param>
+            <param name="cancellationToken"></param>
+            <returns></returns>
+        </member>
+        <member name="T:DomainModeling.Web.Endpoints.EncapsulatedV2.EncapsulatedV2DbContext">
+            <summary>
+            Persists the encapsulated model and dispatches its domain events once changes are saved.
+            The dispatcher is optional, so tools such as the migration service can use the context
+            without a mediator.
+            </summary>
+        </member>
+        <member name="M:DomainModeling.Web.Endpoints.EncapsulatedV2.EncapsulatedV2DbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions{DomainModeling.Web.Endpoints.EncapsulatedV2.EncapsulatedV2DbContext},DomainModeling.Web.Endpoints.EncapsulatedV2.IDomainEventDispatcher)">
+            <summary>
+            Persists the encapsulated model and dispatches its domain events once changes are saved.
+            The dispatcher is optional, so tools such as the migration service can use the context
+            without a mediator.
+            </summary>
+        </member>
+        <member name="M:DomainModeling.Web.Endpoints.EncapsulatedV2.GetById.HandleAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Gets a Project with its ToDoItems
+            </summary>
+            <param name="id"></param>
+            <param name="cancellationToken"></param>
+            <returns></returns>
+        </member>
+        <member name="T:DomainModeling.Web.Endpoints.EncapsulatedV2.IDomainEventDispatcher">
+            <summary>
+            Publishes domain events after their changes have been saved.
+            </summary>
+        </member>
+        <member name="T:DomainModeling.Web.Endpoints.EncapsulatedV2.NotificationService">
+            <summary>
+            Sends interested parties notifications
+            </summary>
+        </member>
+        <member name="T:DomainModeling.Web.Endpoints.EncapsulatedV2.ToDoItem">
+            <summary>
+            Represents a single task in a project
+            </summary>
+        </member>
+        <member name="T:DomainModeling.Web.Endpoints.EncapsulatedV2.ToDoItem.CompletedItemHandler">
+            <summary>
+            Handlers within domain entity classes can access private state of entities
+            </summary>
+        </member>
+        <member name="M:DomainModeling.Web.Endpoints.EncapsulatedV2.UpdateToDoItem.HandleAsync(DomainModeling.Web.Endpoints.EncapsulatedV2.UpdateToDoItemRequest,System.Threading.CancellationToken)">
             <summary>
             Updates a ToDoItem
             </summary>
@@ -387,6 +457,16 @@
             Drops messages
             </summary>
             <param name="notification">Incoming notification</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Awaitable task</returns>
+        </member>
+        <member name="M:Mediator.Mediator.Publish(DomainModeling.Web.Endpoints.EncapsulatedV2.ToDoItemCompletedEvent,System.Threading.CancellationToken)">
+            <summary>
+            Send a notification of type global::DomainModeling.Web.Endpoints.EncapsulatedV2.ToDoItemCompletedEvent.
+            Throws <see cref="T:System.ArgumentNullException"/> if message is null.
+            Throws <see cref="T:System.AggregateException"/> if handlers throw exception(s).
+            </summary>
+            <param name="notification">Incoming message</param>
             <param name="cancellationToken">Cancellation token</param>
             <returns>Awaitable task</returns>
         </member>

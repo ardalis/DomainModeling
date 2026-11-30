@@ -2,6 +2,7 @@
 using DomainModeling.Web.Endpoints.Anemic;
 using DomainModeling.Web.Endpoints.AnemicV2;
 using DomainModeling.Web.Endpoints.Encapsulated;
+using DomainModeling.Web.Endpoints.EncapsulatedV2;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,7 +13,10 @@ namespace DomainModeling.Web.Tests.Infrastructure;
 /// </summary>
 public static class TestDatabase
 {
-  public static ServiceProvider CreateServices(string connectionString, IDomainEventDispatcher? dispatcher = null)
+  public static ServiceProvider CreateServices(
+    string connectionString,
+    Web.Endpoints.Encapsulated.IDomainEventDispatcher? dispatcher = null,
+    Web.Endpoints.EncapsulatedV2.IDomainEventDispatcher? dispatcherV2 = null)
   {
     var services = new ServiceCollection();
     services.AddLogging();
@@ -20,6 +24,10 @@ public static class TestDatabase
     if (dispatcher is not null)
     {
       services.AddSingleton(dispatcher);
+    }
+    if (dispatcherV2 is not null)
+    {
+      services.AddSingleton(dispatcherV2);
     }
     return services.BuildServiceProvider();
   }
@@ -33,5 +41,6 @@ public static class TestDatabase
     await scope.ServiceProvider.GetRequiredService<AnemicDbContext>().Database.MigrateAsync(cancellationToken);
     await scope.ServiceProvider.GetRequiredService<AnemicV2DbContext>().Database.MigrateAsync(cancellationToken);
     await scope.ServiceProvider.GetRequiredService<EncapsulatedDbContext>().Database.MigrateAsync(cancellationToken);
+    await scope.ServiceProvider.GetRequiredService<EncapsulatedV2DbContext>().Database.MigrateAsync(cancellationToken);
   }
 }

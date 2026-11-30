@@ -25,6 +25,9 @@ builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetim
 // Sample data lives in Postgres; schemas are created and seeded by the DomainModeling.MigrationService AppHost step.
 builder.Services.AddDomainModelingData(DomainModelingData.GetRequiredConnectionString(builder.Configuration));
 builder.Services.AddScoped<IDomainEventDispatcher, MediatorDomainEventDispatcher>();
+builder.Services.AddScoped<
+  DomainModeling.Web.Endpoints.EncapsulatedV2.IDomainEventDispatcher,
+  DomainModeling.Web.Endpoints.EncapsulatedV2.MediatorDomainEventDispatcher>();
 builder.Services.AddHealthChecks()
   .AddDbContextCheck<EncapsulatedDbContext>("postgres", tags: ["ready"]);
 builder.Services.AddSwaggerGen(c =>

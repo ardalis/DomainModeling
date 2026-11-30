@@ -1,6 +1,7 @@
 ﻿using DomainModeling.Web.Endpoints.Anemic;
 using DomainModeling.Web.Endpoints.AnemicV2;
 using DomainModeling.Web.Endpoints.Encapsulated;
+using DomainModeling.Web.Endpoints.EncapsulatedV2;
 using DomainModeling.Web.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,6 +29,7 @@ public class Seeding_RunsMoreThanOnce(PostgresFixture postgres)
       await scope.ServiceProvider.GetRequiredService<AnemicDbContext>().Projects.CountAsync(ct),
       await scope.ServiceProvider.GetRequiredService<AnemicV2DbContext>().Projects.CountAsync(ct),
       await scope.ServiceProvider.GetRequiredService<EncapsulatedDbContext>().Projects.CountAsync(ct),
+      await scope.ServiceProvider.GetRequiredService<EncapsulatedV2DbContext>().Projects.CountAsync(ct),
     };
     counts.ShouldAllBe(count => count == 1);
   }

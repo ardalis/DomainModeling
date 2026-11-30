@@ -1,6 +1,7 @@
 ﻿using DomainModeling.Web.Endpoints.Anemic;
 using DomainModeling.Web.Endpoints.AnemicV2;
 using DomainModeling.Web.Endpoints.Encapsulated;
+using DomainModeling.Web.Endpoints.EncapsulatedV2;
 using Microsoft.EntityFrameworkCore;
 
 namespace DomainModeling.MigrationService;
@@ -20,6 +21,7 @@ public sealed class MigrationWorker(
       await MigrateAsync(services.GetRequiredService<AnemicDbContext>(), stoppingToken);
       await MigrateAsync(services.GetRequiredService<AnemicV2DbContext>(), stoppingToken);
       await MigrateAsync(services.GetRequiredService<EncapsulatedDbContext>(), stoppingToken);
+      await MigrateAsync(services.GetRequiredService<EncapsulatedV2DbContext>(), stoppingToken);
 
       logger.LogInformation("All sample schemas are migrated and seeded.");
     }
