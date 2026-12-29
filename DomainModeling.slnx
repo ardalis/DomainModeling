@@ -10,6 +10,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DomainModeling.AppHost.Tests/DomainModeling.AppHost.Tests.csproj" />
+    <Project Path="tests/DomainModeling.Web.ArchitectureTests/DomainModeling.Web.ArchitectureTests.csproj" />
     <Project Path="tests/DomainModeling.Web.Tests/DomainModeling.Web.Tests.csproj" />
   </Folder>
 </Solution>
